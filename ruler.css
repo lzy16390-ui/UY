@@ -1,0 +1,88 @@
+/* ===== Ruler scrollbar — standalone CSS (порт getartcraft.com) ===== */
+
+/* Шрифт Unbounded и цвета --bg / --ink берутся со страницы (index.html) */
+:root {
+  --ink-strong: #000;
+  --ruler-needle: #ED6840;          /* цвет иглы (меняется через Ruler.init({needleColor})) */
+  --font-display: "Unbounded", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ruler-rail: 60px;
+}
+
+/* родной скроллбар прячем, место под рейку резервируем */
+html[data-ruler="on"] { scrollbar-width: none; }
+html[data-ruler="on"]::-webkit-scrollbar { width: 0; height: 0; display: none; }
+html[data-ruler="on"][data-ruler-side="right"] body { padding-right: var(--ruler-rail); }
+html[data-ruler="on"][data-ruler-side="left"]  body { padding-left:  var(--ruler-rail); }
+
+/* ---------- рейка ---------- */
+#ruler {
+  position: fixed; top: 0; bottom: 0; z-index: 40; overflow: hidden;
+  cursor: crosshair; user-select: none; touch-action: none;
+  font-family: var(--font-mono); color: var(--ink);
+}
+#ruler .r-frost {
+  position: absolute; inset: 0;
+  backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px);
+  background-color: color-mix(in srgb, var(--bg) 55%, transparent);
+}
+#ruler .r-ticks { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+#ruler .r-tick  { position: absolute; left: 0; right: 0; height: 0; will-change: transform; }
+#ruler .r-tick > i {
+  position: absolute; top: 0; display: block; height: 1px; background: var(--ink);
+  will-change: transform, opacity;
+}
+html[data-ruler-side="right"] #ruler .r-tick > i { right: 0; transform-origin: right center; }
+html[data-ruler-side="left"]  #ruler .r-tick > i { left: 0;  transform-origin: left center; }
+#ruler .r-tick > b {
+  position: absolute; top: 0; transform: translateY(-50%);
+  font: 400 9px/1 var(--font-mono); letter-spacing: .08em; color: var(--ink);
+}
+
+/* рамка видимой области (при зуме) */
+#ruler .r-bracket { position: absolute; left: 0; right: 0; top: 0; height: 0; opacity: 0; pointer-events: none; }
+#ruler .r-bracket::before { content: ""; position: absolute; inset: 0; background: var(--ink); opacity: .1; }
+#ruler .r-bracket::after  { content: ""; position: absolute; inset: 0;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 50%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 50%, transparent); }
+
+/* ---------- игла ED6840 ---------- */
+#ruler .r-needle { position: absolute; left: 0; right: 0; top: 0; height: 0; will-change: transform, opacity; }
+#ruler .r-needle > hr {
+  position: absolute; left: 0; right: 0; top: 0; height: 1px; margin: 0; border: 0;
+  background: var(--ruler-needle); box-shadow: 0 0 6px var(--ruler-needle);
+}
+#ruler .r-readout {
+  position: absolute; top: 4px; white-space: nowrap;
+  font: 500 9px/1 var(--font-mono); letter-spacing: .08em; color: var(--ruler-needle);
+}
+html[data-ruler-side="right"] #ruler .r-readout { right: 2px; }
+html[data-ruler-side="left"]  #ruler .r-readout { left: 2px; }
+
+/* барабан цифр */
+.ruler-digits { height: 1em; line-height: 1; display: inline-flex; overflow: hidden; vertical-align: top; }
+.ruler-digit-col { display: flex; flex-direction: column; transition: transform .28s cubic-bezier(.2, .9, .2, 1); }
+.ruler-digit-col > span { display: block; height: 1em; }
+
+/* линия-призрак */
+#ruler-ghost { position: fixed; top: 0; z-index: 40; height: 0; opacity: 0; pointer-events: none; }
+#ruler-ghost > i { position: absolute; left: 0; right: 0; display: block; background: var(--ink); }
+
+/* ---------- пулы под стопками подписей ---------- */
+.r-pools { position: fixed; inset: 0; z-index: 19; pointer-events: none; }
+.r-pool { position: absolute; opacity: 0; }
+
+/* ---------- подписи разделов ---------- */
+.r-labels { position: fixed; inset: 0; z-index: 41; pointer-events: none; }
+.r-labels .rl-hit {
+  position: absolute; display: block; pointer-events: none; cursor: pointer;
+  text-decoration: none; -webkit-tap-highlight-color: transparent; outline-offset: 2px;
+}
+.r-labels .rl-letter {
+  position: absolute; top: 0; left: 0; white-space: pre; line-height: 1;
+  font-family: var(--font-display); color: var(--ink-strong);
+  text-shadow: 0 0 4px var(--bg), 0 0 10px var(--bg);
+  will-change: transform, color; pointer-events: none; user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) { .ruler-digit-col { transition: none; } }

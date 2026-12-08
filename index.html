@@ -12,8 +12,10 @@
 :root{--bg:#F9F8F4;--ink:#1F1F1E;--mute:#6B6A66;--line:#D9D6CC;--hair:#D9D6CC;--or:#ED6840;--ye:#FFCF53;--pad:40px;--on-acc:#1F1F1E;--corp-line:rgba(249,248,244,.22);--corp-mute:#A9A79F;--shadow:rgba(31,31,30,.16);
 --h:'Unbounded','Arial Black','Helvetica Neue',Arial,sans-serif;--b:'Inter','Helvetica Neue',Arial,sans-serif;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-:root[data-theme="dark"]{--bg:#151514;--ink:#F2F1EC;--mute:#9E9C95;--line:#34332F;--hair:#34332F;--corp-line:rgba(21,21,20,.25);--corp-mute:#6B6A66;--shadow:rgba(0,0,0,.55);--ink-strong:#fff;color-scheme:dark}
+:root[data-theme="dark"]{--bg:#252525;--ink:#F2F1EC;--mute:#9E9C95;--line:#3B3B3B;--hair:#3B3B3B;--corp-line:rgba(37,37,37,.22);--corp-mute:#6B6A66;--shadow:rgba(0,0,0,.55);--ink-strong:#fff;color-scheme:dark}
 :root[data-theme="dark"] .cls-1{fill:var(--ink)}
+.lg-text{fill:#3c3c3b}
+:root[data-theme="dark"] .lg-text{fill:var(--ink)}
 :root[data-theme="dark"] .lead b{background:linear-gradient(transparent 62%,color-mix(in srgb,var(--ye) 35%,transparent) 62%)}
 /* жёлтые и оранжевые поверхности остаются со светлой темой текста */
 .btn:not(.ghost),.card:hover,.calc>div+div,#ok{--ink:#1F1F1E;--mute:#6B6A66;color:var(--ink)}
@@ -190,12 +192,14 @@ header nav{position:absolute;top:50%;transform:translateY(-50%);left:max(calc(ma
 #intro{position:relative;z-index:1;height:calc(100vh - 65px);height:calc(100svh - 65px - env(safe-area-inset-top,0px));min-height:420px;overflow:hidden;background:var(--bg);border-bottom:1px solid var(--line);user-select:none;-webkit-user-select:none}
 #intro canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .in-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
-.in-stack{position:relative;width:max-content;max-width:calc(100% - 32px);display:flex;flex-direction:column;align-items:center;text-align:center}
+.in-stack{--sub:clamp(18px,2.7vw,38px);position:relative;width:max-content;max-width:calc(100% - 32px);display:flex;flex-direction:column;align-items:center;text-align:center}
 .in-scrim{position:absolute;inset:-88px -128px;opacity:0;background:radial-gradient(closest-side,color-mix(in srgb,var(--bg) 78%,transparent),transparent)}
-.in-logo{position:relative;width:min(400px,72vw);aspect-ratio:174.5/32}
+.in-logo{position:relative;width:calc(var(--sub)*10.526);aspect-ratio:174.5/32}
 .in-logo::before{content:"";position:absolute;inset:-34% -6%;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);-webkit-mask-image:radial-gradient(closest-side,#000 45%,transparent 100%);mask-image:radial-gradient(closest-side,#000 45%,transparent 100%)}
-.in-sub{position:relative;margin:32px 0 0;color:var(--mute);font:500 clamp(18px,2.7vw,38px)/1.25 var(--h);letter-spacing:-.02em;text-wrap:balance;opacity:0}
+.in-sub{position:relative;margin:32px 0 0;color:var(--mute);font:500 var(--sub)/1.25 var(--h);letter-spacing:-.02em;text-wrap:balance;opacity:0}
 .in-label{position:absolute;left:50%;top:50%;z-index:2;margin:0;padding:4px 8px;background:var(--ink);color:var(--bg);font:600 11px var(--h);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;pointer-events:none;opacity:0}
+.drops{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.drop{position:absolute;left:0;top:0;border-radius:50%;will-change:transform,opacity;pointer-events:none}
 #intro-logo{position:fixed;left:0;top:0;width:100%;height:100%;z-index:41;pointer-events:none;overflow:visible}
 #intro-logo.rest{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--bg) 85%,transparent)) drop-shadow(0 3px 22px color-mix(in srgb,var(--bg) 70%,transparent))}
 .has-intro header a[href="#top"]{visibility:hidden}
@@ -243,6 +247,7 @@ header nav{position:absolute;top:50%;transform:translateY(-50%);left:max(calc(ma
 <div class="menu" id="menu" role="navigation" aria-label="Меню"><a href="#price">Прайс</a><a href="#estimate">Расчёт</a><a href="#samples">Образцы</a><a href="#reviews">Отзывы</a><a href="#contacts">Контакты</a></div>
 
 <div id="intro">
+<div class="drops" aria-hidden="true"></div>
 <canvas aria-hidden="true"></canvas>
 <div class="in-center"><div class="in-stack"><div class="in-scrim"></div><div class="in-logo" role="img" aria-label="Типография «Южный Урал»"></div><p class="in-sub">Типография полного цикла</p></div></div>
 <p class="in-label" aria-hidden="true"></p>
@@ -395,7 +400,7 @@ var glyphs=[];
  }
  letters.sort(function(a,b){return(a.x0+a.x1)-(b.x0+b.x1)});
  var word=el("g",{},fly);
- letters.forEach(function(g){var w=el("g",{},word);el("path",{d:g.d,fill:"#3c3c3b","fill-rule":"nonzero"},w);glyphs.push({node:w,cx:(g.x0+g.x1)/2,cy:(g.y0+g.y1)/2})});
+ letters.forEach(function(g){var w=el("g",{},word);el("path",{d:g.d,"class":"lg-text","fill-rule":"nonzero"},w);glyphs.push({node:w,cx:(g.x0+g.x1)/2,cy:(g.y0+g.y1)/2})});
 })();
 
 var slot=root.querySelector(".in-logo"),stack=root.querySelector(".in-stack"),scrim=root.querySelector(".in-scrim"),sub=root.querySelector(".in-sub");
@@ -686,6 +691,46 @@ function build(){
 
 var st={time:0,idle:0,spin:0,ema:1/60,perf:1,lastP:null,holdT:0,holdR:0,field:1,target:-1};
 var ptr={x:0,y:0,active:false},ripples=[],hovered=-1;
+/* капли: при появлении подписи из-под иконки разлетаются капли цветов бренда; через 3 с плавно исчезают */
+var dropsEl=root.querySelector(".drops"),DROPS=[],dropRaf=0,dropLast=0,DROP_COL=["#ED6840","#FFCF53","#404040"],DROP_LIFE=3,DROP_FADE=.8;
+function spawnDrops(q){
+ var cx=W/2+q.wx,cy=H/2-q.wy,half=q.h*PT.boost/2,n=5+Math.floor(Math.random()*5),now=performance.now()/1000,i;
+ for(i=0;i<n;i++){
+  var a=Math.random()*Math.PI*2,sp=80+Math.random()*340,size=4+Math.random()*8,kind=Math.floor(Math.random()*4),
+   el=document.createElement("i");
+  el.className="drop";el.style.width=el.style.height=size.toFixed(1)+"px";el.style.background=DROP_COL[Math.floor(Math.random()*3)];el.style.opacity="0";
+  dropsEl.appendChild(el);
+  var r0=Math.random()*half*.55;
+  DROPS.push({el:el,size:size,x:cx+Math.cos(a)*r0,y:cy+Math.sin(a)*r0,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t0:now+Math.random()*.08,
+   drag:[.7,1.5,3.2,.25][kind]*(.7+Math.random()*.6),  /* торможение, 1/с */
+   g:kind===1?260+Math.random()*420:(kind===0?(Math.random()-.5)*90:0),  /* тяжесть/всплытие, px/с² */
+   curl:kind===2?(Math.random()<.5?-1:1)*(1.5+Math.random()*4):0,  /* закрутка траектории, рад/с */
+   wob:kind===3?8+Math.random()*16:0,wf:3+Math.random()*5,ph:Math.random()*6.28,wx:0,wy:0});
+ }
+ while(DROPS.length>80){DROPS.shift().el.remove()}
+ if(!dropRaf){dropLast=performance.now()/1000;dropRaf=requestAnimationFrame(dropStep)}
+}
+function dropStep(){
+ dropRaf=0;
+ if(!root.isConnected){DROPS.length=0;return}
+ var now=performance.now()/1000,dt=Math.min(.05,now-dropLast);dropLast=now;
+ for(var i=DROPS.length-1;i>=0;i--){
+  var d=DROPS[i],age=now-d.t0;
+  if(age<0)continue;
+  if(age>DROP_LIFE+DROP_FADE){d.el.remove();DROPS.splice(i,1);continue}
+  if(d.curl){var c=Math.cos(d.curl*dt),sn=Math.sin(d.curl*dt),vx=d.vx*c-d.vy*sn;d.vy=d.vx*sn+d.vy*c;d.vx=vx}
+  var k=Math.exp(-d.drag*dt);d.vx*=k;d.vy=d.vy*k+d.g*dt;
+  d.x+=d.vx*dt;d.y+=d.vy*dt;
+  var ox=0,oy=0;
+  if(d.wob){var sp=Math.hypot(d.vx,d.vy)||1,w=Math.sin(age*d.wf+d.ph)*d.wob;ox=-d.vy/sp*w;oy=d.vx/sp*w}
+  var fade=age>DROP_LIFE?1-(age-DROP_LIFE)/DROP_FADE:1,fe=fade*fade*(3-2*fade),
+   grow=Math.min(1,age/.15),scale=(.25+.75*grow)*(.55+.45*fe),
+   speed=Math.hypot(d.vx,d.vy),st=1+Math.min(.6,speed/520),ang=Math.atan2(d.vy,d.vx)*57.2958;
+  d.el.style.opacity=(fe*Math.min(1,age/.08)).toFixed(3);
+  d.el.style.transform="translate("+(d.x+ox-d.size/2).toFixed(1)+"px,"+(d.y+oy-d.size/2).toFixed(1)+"px) rotate("+ang.toFixed(0)+"deg) scale("+(st*scale).toFixed(3)+","+(scale/Math.sqrt(st)).toFixed(3)+")";
+ }
+ if(DROPS.length)dropRaf=requestAnimationFrame(dropStep);
+}
 
 function mm0(a,b){return Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y))}
 function frame(dt,raw){
@@ -797,7 +842,7 @@ function frame(dt,raw){
 
  /* имя слова под курсором */
  var word=st.target>=0?cards[st.target].word:-1;
- if(word!==hovered){hovered=word;label.style.opacity=word>=0?1:0;if(word>=0)label.textContent=WORDS[word]}
+ if(word!==hovered){hovered=word;label.style.opacity=word>=0?1:0;if(word>=0){label.textContent=WORDS[word];spawnDrops(cards[st.target])}}
  if(st.target>=0){var q=cards[st.target];label.style.transform="translate(calc(-50% + "+q.wx.toFixed(1)+"px),"+(q.h*PT.boost/2+IC.labelGap-q.wy).toFixed(1)+"px)"}
 
  /* отрисовка */
